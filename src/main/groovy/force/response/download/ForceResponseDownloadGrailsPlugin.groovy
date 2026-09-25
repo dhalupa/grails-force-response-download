@@ -80,11 +80,13 @@ The source code is available at http://github.com/pedjak/grails-force-response-d
     }
 
     private def configureControllers(application) {
-        def service = application.mainContext.userAgentIdentService
         application.controllerClasses*.clazz.each { cls ->
             cls.metaClass.forceDownload = { Map map = [filename: "file", contentType: "application/octet-stream"], content = null ->
                 def response = delegate.response
-                def isIE = service.isMsie()
+                // Internet Explorer, detected as SmartClient does. The browser-detection plugin
+                // did this until Grails 8, and it has no release for Grails 4 or later.
+                def userAgent = delegate.request.getHeader('User-Agent') ?: ''
+                def isIE = userAgent.contains('MSIE ') || userAgent.contains('Trident/')
 
                 if (delegate.request.isSecure()) {
                     response.addHeader("Pragma", "no-cache")
